@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jarvis-translation</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Local AI translation network</p>
+          <h1>Jarvis-translation</h1>
+        </div>
+        <div class="status-pill" id="healthStatus">Bağlanıyor</div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">EN ⇄ TR / file, folder, PDF, EPUB, DOCX</p>
+          <h2>AI'ları sen bağla, görevleri sen dağıt.</h2>
+          <p>
+            Çeviri yapan modelleri ve proofreading yapan modelleri ayrı seç. Büyük dosyalarda süre,
+            API çağrısı ve risk tahminini görmeden işi başlatma.
+          </p>
+        </div>
+        <div class="ai-core" aria-hidden="true">
+          <div class="ring ring-a"></div>
+          <div class="ring ring-b"></div>
+          <div class="core-dot"></div>
+          <span>J</span>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Jarvis sections">
+        <button class="tab active" data-tab="translate">Çeviri</button>
+        <button class="tab" data-tab="providers">AI API'ları</button>
+        <button class="tab" data-tab="jobs">İşler</button>
+        <button class="tab" data-tab="api">Özel API</button>
+      </nav>
+
+      <section class="panel active" id="tab-translate">
+        <div class="grid two">
+          <div class="block">
+            <div class="block-title">
+              <h3>Dosya</h3>
+              <span id="uploadStatus">Hazır</span>
+            </div>
+            <label>Yerel dosya/klasör yolu</label>
+            <div class="inline">
+              <input id="inputPath" placeholder="C:\projeler\rezero\chapter01.txt" />
+              <button id="defaultOutputBtn">Çıktıyı Otomatik Yaz</button>
+            </div>
+            <label>Siteye dosya at</label>
+            <input id="fileInput" type="file" />
+            <div class="upload-bar"><span id="uploadBar"></span></div>
+            <label>Çıktı yolu</label>
+            <input id="outputPath" placeholder="chapter01.tr.txt veya translated.pdf" />
+          </div>
+
+          <div class="block">
+            <div class="block-title">
+              <h3>Ayarlar</h3>
+              <span>Hız / kalite</span>
+            </div>
+            <div class="settings-grid">
+              <label>Kaynak
+                <select id="sourceLang">
+                  <option value="auto">Auto</option>
+                  <option value="en">English</option>
+                  <option value="tr">Türkçe</option>
+                </select>
+              </label>
+              <label>Hedef
+                <select id="targetLang">
+                  <option value="tr">Türkçe</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+              <label>Mod
+                <select id="mode">
+                  <option value="hybrid">Hybrid</option>
+                  <option value="proofread">Translate + Proofread</option>
+                  <option value="parallel">Parallel</option>
+                  <option value="fast">Fast</option>
+                </select>
+              </label>
+              <label>Parça karakter
+                <input id="chunkChars" type="number" min="1000" max="50000" step="1000" value="9000" />
+              </label>
+            </div>
+            <label>Glossary JSON</label>
+            <input id="glossaryPath" />
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="block">
+            <div class="block-title">
+              <h3>Çevirmen AI</h3>
+              <span>Aynı anda çalışır</span>
+            </div>
+            <div id="translatorChoices" class="choice-list"></div>
+          </div>
+          <div class="block">
+            <div class="block-title">
+              <h3>Proofreading AI</h3>
+              <span>Final düzeltir</span>
+            </div>
+            <div id="proofreaderChoices" class="choice-list"></div>
+          </div>
+        </div>
+
+        <div class="estimate" id="estimateBox">
+          <div>
+            <p class="eyebrow">Tahmin</p>
+            <h3 id="estimateTitle">Henüz hesaplanmadı</h3>
+            <p id="estimateDetail">Dosya yolu gir veya dosya yükle, sonra tahmin al.</p>
+          </div>
+          <label class="confirm" id="confirmWrap">
+            <input id="confirmLargeJob" type="checkbox" />
+            Bu iş uzun sürebilir ve API maliyeti oluşturabilir, yine de başlat.
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="estimateBtn">Süreyi Hesapla</button>
+          <button id="startBtn" class="primary">Çeviriyi Başlat</button>
+          <button id="saveConfigBtn">Ayarları Kaydet</button>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-providers">
+        <div class="block">
+          <div class="block-title">
+            <h3>AI API sağlayıcıları</h3>
+            <button id="addProviderBtn">Yeni AI Ekle</button>
+          </div>
+          <div id="providerList" class="provider-list"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-jobs">
+        <div class="block">
+          <div class="block-title">
+            <h3>Çeviri işleri</h3>
+            <button id="refreshJobsBtn">Yenile</button>
+          </div>
+          <div id="jobsList" class="jobs-list"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-api">
+        <div class="grid two">
+          <div class="block">
+            <div class="block-title">
+              <h3>Yerel API</h3>
+              <span id="apiBase">http://127.0.0.1:8765</span>
+            </div>
+            <pre><code>POST /translate
+{
+  "text": "Hello world",
+  "source_lang": "en",
+  "target_lang": "tr",
+  "translator_provider_ids": ["openai"],
+  "proofreader_provider_ids": ["gemini"]
+}</code></pre>
+            <pre><code>POST /translate-file
+{
+  "input_path": "C:\\rezero\\chapter01.txt",
+  "output_path": "C:\\rezero_tr\\chapter01.tr.txt",
+  "source_lang": "en",
+  "target_lang": "tr",
+  "mode": "hybrid",
+  "confirmed": true
+}</code></pre>
+          </div>
+          <div class="block">
+            <div class="block-title">
+              <h3>BAT arka plan</h3>
+              <span>Re:Zero işleri için</span>
+            </div>
+            <pre><code>Jarvis-translation-CLI.bat translate ^
+  --input "C:\rezero\chapters" ^
+  --output "C:\rezero_tr\chapters" ^
+  --source en --target tr --mode hybrid ^
+  --translator openai --translator deepseek ^
+  --proofreader gemini</code></pre>
+            <p class="small">
+              Site açıkken veya API BAT çalışırken başka projeler bu uçları doğrudan kullanabilir.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

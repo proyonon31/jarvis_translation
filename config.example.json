@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "providers": [
+    {
+      "id": "openai",
+      "display_name": "ChatGPT / OpenAI",
+      "kind": "openai",
+      "enabled": false,
+      "api_key": "",
+      "api_key_env": "OPENAI_API_KEY",
+      "model": "gpt-4.1-mini",
+      "base_url": "https://api.openai.com/v1/chat/completions",
+      "priority": 1
+    },
+    {
+      "id": "deepseek",
+      "display_name": "DeepSeek",
+      "kind": "openai_compatible",
+      "enabled": false,
+      "api_key": "",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "model": "deepseek-chat",
+      "base_url": "https://api.deepseek.com/chat/completions",
+      "priority": 2
+    },
+    {
+      "id": "gemini",
+      "display_name": "Gemini",
+      "kind": "gemini",
+      "enabled": false,
+      "api_key": "",
+      "api_key_env": "GEMINI_API_KEY",
+      "model": "gemini-1.5-flash",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta",
+      "priority": 3
+    },
+    {
+      "id": "custom",
+      "display_name": "Custom OpenAI-compatible",
+      "kind": "openai_compatible",
+      "enabled": false,
+      "api_key": "",
+      "api_key_env": "",
+      "model": "",
+      "base_url": "http://127.0.0.1:11434/v1/chat/completions",
+      "priority": 4
+    }
+  ],
+  "translation": {
+    "source_lang": "auto",
+    "target_lang": "tr",
+    "mode": "hybrid",
+    "chunk_chars": 9000,
+    "timeout_seconds": 180,
+    "max_retries": 3,
+    "temperature": 0.1,
+    "copy_unsupported_in_directories": true,
+    "glossary_path": "C:\\Users\\Akif\\Documents\\Codex\\2026-05-24\\senden-bir-ugulama-istiyorum-buyuk-osyalar\\glossaries\\default_terms.json"
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8765
+  }
+}
